@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Doctor sign up — NeuroScan AI{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-side" aria-hidden="true">
+    <div class="auth-side-inner">
+      <span class="eyebrow"><span class="dot"></span> Create your account</span>
+      <h2>Your own secure workspace.</h2>
+      <p class="muted">Each doctor sees only their own patients and scans. Results are saved to patient files for follow-up.</p>
+      <ul class="auth-steps">
+        <li><b>1</b> Create your doctor account</li>
+        <li><b>2</b> Add a patient file</li>
+        <li><b>3</b> Upload an MRI and get the tumor type</li>
+        <li><b>4</b> Track growth across follow-up scans</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-main">
+    <form class="auth-card" method="post" novalidate id="signupForm">
+      <h1>Doctor sign up</h1>
+      <p class="muted">Already registered? <a class="link" href="/login{{ '?next=' ~ request.args.get('next') if request.args.get('next') }}">Log in</a></p>
+
+      {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+
+      <div class="field">
+        <label for="full_name">Full name *</label>
+        <input id="full_name" name="full_name" value="{{ form.full_name }}" required maxlength="120" autocomplete="name" placeholder="Dr. Sara Alharbi" autofocus>
+      </div>
+      <div class="field">
+        <label for="email">Work email *</label>
+        <input id="email" name="email" type="email" value="{{ form.email }}" required maxlength="160" autocomplete="email" placeholder="doctor@hospital.sa">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="specialty">Specialty</label>
+          <select id="specialty" name="specialty">
+            {% for s in ['Radiology', 'Neuroradiology', 'Neurology', 'Neurosurgery', 'Oncology', 'Other'] %}
+            <option {{ 'selected' if form.specialty == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="license_no">License no.</label>
+          <input id="license_no" name="license_no" value="{{ form.license_no }}" maxlength="40" placeholder="SCFHS no.">
+        </div>
+      </div>
+      <div class="field">
+        <label for="hospital">Hospital / clinic</label>
+        <input id="hospital" name="hospital" value="{{ form.hospital }}" maxlength="120" autocomplete="organization">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="password">Password *</label>
+          <div class="pw-wrap">
+            <input id="password" name="password" type="password" required minlength="8" autocomplete="new-password">
+            <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">Show</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="password2">Confirm password *</label>
+          <input id="password2" name="password2" type="password" required autocomplete="new-password">
+        </div>
+      </div>
+      <div class="pw-meter" aria-hidden="true"><span id="pwBar"></span></div>
+      <p class="muted small pw-hint" id="pwHint">At least 8 characters, with letters and numbers.</p>
+
+      <label class="check"><input type="checkbox" name="agree" required {{ 'checked' if request.form.get('agree') }}> I confirm I am a licensed healthcare professional and understand results are decision support only.</label>
+
+      <button class="btn btn-accent btn-block btn-lg" type="submit">Create account</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

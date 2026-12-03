@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Analyze MRI — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">Analysis</span>
+    <h1>Analyze a brain MRI</h1>
+    <p class="muted">Upload a scan to detect tumors, outline their boundaries and save the result to a patient file.</p>
+  </div>
+</section>
+
+<section class="container">
+  <div id="modelBanner" class="banner banner-warn" hidden>
+    <strong>Model not loaded.</strong>
+    <span id="modelBannerText">Put your trained weights at <code>models/best.pt</code> and restart the server.</span>
+  </div>
+
+  <div class="analyze-grid">
+    <!-- ---------- left: input ---------- -->
+    <aside class="panel">
+      <form id="analyzeForm">
+        <label id="dropzone" class="dropzone" for="fileInput">
+          <input type="file" id="fileInput" name="image" accept="image/*" hidden>
+          <div class="dz-empty">
+            <svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 32V12M16 20l8-8 8 8" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30v6a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+            <strong>Drop MRI image here</strong>
+            <span class="muted">or click to browse · JPG, PNG, BMP, TIFF · max 20 MB</span>
+          </div>
+          <div class="dz-preview" hidden>
+            <img id="previewImg" alt="Selected MRI">
+            <div class="dz-file">
+              <span id="fileName" class="mono"></span>
+              <button type="button" id="clearFile" class="link-btn">Change</button>
+            </div>
+          </div>
+        </label>
+
+        <div class="field">
+          <label for="confRange">Confidence threshold <span id="confVal" class="mono pill">0.25</span></label>
+          <input type="range" id="confRange" min="0.05" max="0.9" step="0.05" value="0.25">
+          <small class="muted">Lower = more sensitive, higher = fewer false alarms.</small>
+        </div>
+
+        <div class="field">
+          <label>Detectable tumor types</label>
+          <div class="class-legend">
+            <span class="type-chip t-glioma">Glioma</span>
+            <span class="type-chip t-meningioma">Meningioma</span>
+            <span class="type-chip t-pituitary">Pituitary</span>
+          </div>
+        </div>
+
+        <details class="save-opts" id="saveOpts">
+          <summary>Save to patient record <span class="muted">(optional)</span></summary>
+          <div class="field">
+            <label for="patientSelect">Patient</label>
+            <div class="row-gap">
+              <select id="patientSelect"><option value="">— Don't save —</option></select>
+              <a href="/patients?new=1" class="btn btn-ghost btn-sm">+ New</a>
+            </div>
+          </div>
+          <div class="field">
+            <label for="scanDate">Scan date</label>
+            <input type="date" id="scanDate">
+          </div>
+          <div class="field">
+            <label for="notes">Notes</label>
+            <textarea id="notes" rows="2" placeholder="e.g. post-op follow-up, T1 contrast"></textarea>
+          </div>
+        </details>
+
+        <button type="submit" id="analyzeBtn" class="btn btn-accent btn-block btn-lg" disabled>
+          <span class="btn-text">Run analysis</span>
+          <span class="spinner" hidden></span>
+        </button>
+      </form>
+    </aside>
+
+    <!-- ---------- right: result ---------- -->
+    <div class="result-area">
+      <div id="resultEmpty" class="panel result-empty">
+        <div class="empty-illus">
+          <svg viewBox="0 0 120 120"><ellipse cx="60" cy="60" rx="44" ry="52" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5"/><path d="M60 14v92" stroke="currentColor" stroke-width="1.5" opacity=".4"/></svg>
+        </div>
+        <h3>No scan analyzed yet</h3>
+        <p class="muted">Results appear here: the verdict, the outlined tumor and its measurements.</p>
+      </div>
+
+      <div id="resultLoading" class="panel result-empty" hidden>
+        <div class="loader-scan"><div></div></div>
+        <h3>Analyzing scan…</h3>
+        <p class="muted">Running the detection model and outlining regions.</p>
+      </div>
+
+      <div id="result" hidden>
+        <div id="verdict" class="verdict">
+          <div class="verdict-icon"></div>
+          <div>
+            <span class="fc-label">AI verdict</span>
+            <h2 id="verdictTitle"></h2>
+            <p id="verdictSub" class="muted"></p>
+          </div>
+          <div class="verdict-conf" id="verdictConf">
+            <svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="ring-bg"/><circle cx="18" cy="18" r="15.9" class="ring" id="confRing"/></svg>
+            <span id="confPct" class="mono"></span>
+          </div>
+        </div>
+
+        <div class="type-desc" id="typeDesc" hidden>
+          <span class="tdot" style="margin-top:6px"></span>
+          <div><strong id="typeDescName"></strong><p id="typeDescText"></p></div>
+        </div>
+
+        <div class="panel viewer">
+          <div class="viewer-tabs" role="tablist">
+            <button class="tab active" data-view="result">Detection</button>
+            <button class="tab" data-view="compare">Compare</button>
+            <button class="tab" data-view="original">Original</button>
+          </div>
+          <div class="viewer-stage">
+            <img id="imgResult" class="v-img" data-v="result" alt="Detection result">
+            <img id="imgOriginal" class="v-img" data-v="original" alt="Original scan" hidden>
+            <div class="compare" data-v="compare" hidden>
+              <img id="cmpOriginal" alt="">
+              <div class="compare-top" id="cmpTop"><img id="cmpResult" alt=""></div>
+              <input type="range" min="0" max="100" value="50" id="cmpRange" aria-label="Compare slider">
+              <div class="compare-handle" id="cmpHandle"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><span class="fc-label">Tumor type</span><strong id="mType">—</strong></div>
+          <div class="metric"><span class="fc-label">Regions found</span><strong id="mCount">—</strong></div>
+          <div class="metric"><span class="fc-label">Tumor / brain area</span><strong id="mRatio">—</strong></div>
+          <div class="metric"><span class="fc-label">Tumor area</span><strong id="mArea">—</strong></div>
+          <div class="metric"><span class="fc-label">Location (image)</span><strong id="mLoc">—</strong></div>
+        </div>
+
+        <div class="panel" id="detPanel">
+          <h4>Detections</h4>
+          <table class="table">
+            <thead><tr><th>#</th><th>Tumor type</th><th>Confidence</th><th>Area (px)</th><th>Location</th></tr></thead>
+            <tbody id="detBody"></tbody>
+          </table>
+        </div>
+
+        <div class="result-actions">
+          <div id="savedNote" class="saved-note" hidden></div>
+          <div class="row-gap" id="saveLater" hidden>
+            <select id="saveLaterSelect"><option value="">Choose patient…</option></select>
+            <button class="btn btn-ghost" id="saveLaterBtn">Save to patient</button>
+          </div>
+          <a id="downloadBtn" class="btn btn-ghost" download>Download result</a>
+          <button class="btn btn-accent" id="againBtn">Analyze another</button>
+        </div>
+        <p class="muted small-print">Boundary is estimated from the detection region with image processing. Left/right refer to the image as displayed. Always confirm with a radiologist.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/analyze.js') }}"></script>{% endblock %}

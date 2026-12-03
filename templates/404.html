@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Not found — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="container">
+  <div class="result-empty" style="padding:96px 16px">
+    <span class="eyebrow">404</span>
+    <h1>Page not found</h1>
+    <p class="muted">The page or record you're looking for doesn't exist, or it belongs to another doctor's account.</p>
+    <a href="{{ '/patients' if doctor else '/' }}" class="btn btn-accent">{{ 'Back to patients' if doctor else 'Back home' }}</a>
+  </div>
+</section>
+{% endblock %}

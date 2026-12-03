@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Patient file — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-row">
+    <div>
+      <a href="/patients" class="back-link">← All patients</a>
+      <h1 id="pName">Loading…</h1>
+      <p class="muted" id="pMeta"></p>
+    </div>
+    <div class="row-gap">
+      <a href="/analyze?patient={{ pid }}" class="btn btn-accent">+ Add scan</a>
+      <button class="btn btn-danger-ghost" id="deletePatient">Delete patient</button>
+    </div>
+  </div>
+</section>
+
+<section class="container" data-pid="{{ pid }}" id="patientRoot">
+  <div class="stat-row">
+    <div class="metric"><span class="fc-label">Scans</span><strong id="sCount">—</strong></div>
+    <div class="metric"><span class="fc-label">Latest result</span><strong id="sLatest">—</strong></div>
+    <div class="metric"><span class="fc-label">Overall change</span><strong id="sChange">—</strong></div>
+    <div class="metric"><span class="fc-label">Follow-up period</span><strong id="sPeriod">—</strong></div>
+  </div>
+
+  <div class="panel" id="chartPanel">
+    <div class="panel-head">
+      <h4>Tumor size over time</h4>
+      <span class="muted small">Tumor area as % of brain area</span>
+    </div>
+    <div class="chart-wrap"><canvas id="growthChart"></canvas></div>
+  </div>
+
+  <div class="panel" id="comparePanel">
+    <div class="panel-head">
+      <h4>Compare two scans</h4>
+    </div>
+    <div class="compare-pick">
+      <div class="field"><label>Earlier scan</label><select id="cmpA"></select></div>
+      <div class="field"><label>Later scan</label><select id="cmpB"></select></div>
+      <button class="btn btn-accent" id="cmpBtn">Compare</button>
+    </div>
+    <div id="cmpResult" hidden>
+      <div class="cmp-banner" id="cmpBanner"></div>
+      <div class="cmp-grid">
+        <figure><img id="cmpImgA" alt=""><figcaption id="cmpCapA"></figcaption></figure>
+        <div class="cmp-arrow">→</div>
+        <figure><img id="cmpImgB" alt=""><figcaption id="cmpCapB"></figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><h4>Scan history</h4></div>
+    <div id="timeline" class="timeline"></div>
+    <div id="noScans" class="result-empty" hidden>
+      <h3>No scans yet</h3>
+      <p class="muted">Analyze an MRI and save it to this patient to start tracking.</p>
+      <a href="/analyze?patient={{ pid }}" class="btn btn-accent">Analyze first scan</a>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="imgModal" hidden onclick="this.hidden=true">
+  <img id="imgModalSrc" alt="">
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/patient.js') }}"></script>
+{% endblock %}

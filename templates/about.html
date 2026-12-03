@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}About — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <span class="eyebrow">About the system</span>
+    <h1>How NeuroScan AI works</h1>
+    <p class="muted">An intelligent web system that assists radiologists in analyzing brain MRI scans using deep learning.</p>
+  </div>
+</section>
+
+<section class="container about-grid">
+  <div class="panel">
+    <h4>Model</h4>
+    <dl class="kv">
+      <div><dt>Architecture</dt><dd>YOLOv8s (Ultralytics) — single-stage object detector</dd></div>
+      <div><dt>Parameters</dt><dd class="mono">11.1 M · 28.4 GFLOPs</dd></div>
+      <div><dt>Input size</dt><dd class="mono">640 × 640</dd></div>
+      <div><dt>Training</dt><dd class="mono">100 epochs · 7,353 images</dd></div>
+      <div><dt>Validation set</dt><dd class="mono">306 MRI images</dd></div>
+      <div><dt>Classes</dt><dd id="classes" class="mono">—</dd></div>
+      <div><dt>Status</dt><dd id="status">—</dd></div>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h4>Validation performance</h4>
+    <table class="table perf-table">
+      <thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>mAP@50</th><th>mAP@50-95</th></tr></thead>
+      <tbody>
+        <tr><td><span class="type-chip t-glioma">Glioma</span></td><td class="mono">85.7%</td><td class="mono">78.1%</td><td class="mono">87.2%</td><td class="mono">55.7%</td></tr>
+        <tr><td><span class="type-chip t-meningioma">Meningioma</span></td><td class="mono">93.0%</td><td class="mono">98.6%</td><td class="mono">98.4%</td><td class="mono">85.9%</td></tr>
+        <tr><td><span class="type-chip t-pituitary">Pituitary</span></td><td class="mono">94.2%</td><td class="mono">91.9%</td><td class="mono">96.1%</td><td class="mono">72.9%</td></tr>
+        <tr><td><b>All</b></td><td class="mono"><b>91.0%</b></td><td class="mono"><b>89.5%</b></td><td class="mono"><b>93.9%</b></td><td class="mono"><b>71.5%</b></td></tr>
+      </tbody>
+    </table>
+    <p class="muted small" style="margin:12px 0 0">Glioma has the lowest recall: about 1 in 5 gliomas in the validation set was missed at default settings.</p>
+  </div>
+
+  <div class="panel">
+    <h4>Pipeline</h4>
+    <ol class="pipeline">
+      <li><b>Pre-processing</b> — the image is read, converted to grayscale for measurement, and resized by the model to 640 px.</li>
+      <li><b>Detection &amp; classification</b> — YOLOv8 predicts a bounding box, a tumor type (glioma, meningioma or pituitary) and a confidence score for each region.</li>
+      <li><b>Boundary outlining</b> — inside every box an Otsu threshold with morphological cleanup isolates the lesion and draws its contour (falls back to an ellipse when contrast is low).</li>
+      <li><b>Measurement</b> — the brain region is segmented to compute <em>tumor area ÷ brain area</em>, a scale-independent size measure.</li>
+      <li><b>Accounts</b> — doctors sign up and log in; each doctor sees only their own patients and images (passwords are stored as salted hashes).</li>
+      <li><b>Tracking</b> — scans saved to a patient are ordered by date; growth = change in that ratio between two scans (±5% is treated as stable).</li>
+    </ol>
+  </div>
+
+  <div class="panel">
+    <h4>Tech stack</h4>
+    <div class="chips">
+      <span>Python</span><span>Flask</span><span>Ultralytics YOLOv8</span><span>PyTorch</span><span>OpenCV</span>
+      <span>SQLite</span><span>Flask sessions</span><span>Werkzeug password hashing</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Chart.js</span>
+    </div>
+  </div>
+
+  <div class="panel panel-warn">
+    <h4>Limitations &amp; disclaimer</h4>
+    <ul class="bullets">
+      <li>This is a decision-support tool for research and education. It is not a certified medical device.</li>
+      <li>The boundary is an image-processing estimate around each detection, not a pixel-level segmentation model.</li>
+      <li>Size comparisons are most reliable when scans use the same sequence, plane and slice level.</li>
+      <li>Every result must be reviewed and confirmed by a qualified radiologist.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  api('/api/status').then(s => {
+    document.getElementById('classes').textContent = s.classes ? s.classes.join(', ') : 'Model not loaded';
+    document.getElementById('status').innerHTML = s.model_loaded
+      ? '<span class="badge badge-ok">Model loaded</span>'
+      : '<span class="badge badge-warn">Not loaded</span> <span class="muted small">' + esc(s.error || '') + '</span>';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}My profile — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-row">
+    <div>
+      <span class="eyebrow">Account</span>
+      <h1>{{ doctor.full_name }}</h1>
+      <p class="muted">{{ doctor.email }} · Member since {{ doctor.created_at[:10] }}</p>
+    </div>
+    <form action="/logout" method="post"><button class="btn btn-ghost">Log out</button></form>
+  </div>
+</section>
+
+<section class="container">
+  {% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+  {% if error %}<div class="alert alert-error">{{ error }}</div>{% endif %}
+
+  <div class="stat-row">
+    <div class="metric"><span class="fc-label">My patients</span><strong>{{ stats.patients }}</strong></div>
+    <div class="metric"><span class="fc-label">Scans analyzed &amp; saved</span><strong>{{ stats.scans }}</strong></div>
+    <div class="metric"><span class="fc-label">Positive scans</span><strong>{{ stats.positive }}</strong></div>
+  </div>
+
+  <div class="about-grid">
+    <form class="panel" method="post">
+      <input type="hidden" name="action" value="details">
+      <h4>Doctor details</h4>
+      <div class="field"><label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ doctor.full_name }}" required maxlength="120"></div>
+      <div class="field"><label>Email</label><input value="{{ doctor.email }}" disabled></div>
+      <div class="grid-2">
+        <div class="field">
+          <label for="specialty">Specialty</label>
+          <select id="specialty" name="specialty">
+            {% for s in ['Radiology', 'Neuroradiology', 'Neurology', 'Neurosurgery', 'Oncology', 'Other'] %}
+            <option {{ 'selected' if doctor.specialty == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="field"><label for="license_no">License no.</label><input id="license_no" name="license_no" value="{{ doctor.license_no or '' }}" maxlength="40"></div>
+      </div>
+      <div class="field"><label for="hospital">Hospital / clinic</label><input id="hospital" name="hospital" value="{{ doctor.hospital or '' }}" maxlength="120"></div>
+      <button class="btn btn-accent">Save changes</button>
+    </form>
+
+    <form class="panel" method="post">
+      <input type="hidden" name="action" value="password">
+      <h4>Change password</h4>
+      <div class="field"><label for="cp">Current password</label><input id="cp" name="current_password" type="password" required autocomplete="current-password"></div>
+      <div class="field"><label for="np">New password</label><input id="np" name="new_password" type="password" required minlength="8" autocomplete="new-password"></div>
+      <div class="field"><label for="np2">Confirm new password</label><input id="np2" name="new_password2" type="password" required autocomplete="new-password"></div>
+      <button class="btn btn-ghost">Update password</button>
+    </form>
+  </div>
+</section>
+{% endblock %}

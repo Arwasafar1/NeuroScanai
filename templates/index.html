@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+{% block title %}NeuroScan AI — Brain MRI Tumor Detection{% endblock %}
+{% block body_class %}page-home{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow"><span class="dot"></span> YOLOv8 · Deep learning · MRI</span>
+      <h1>A second pair of eyes for every <em>brain MRI</em>.</h1>
+      <p class="lead">NeuroScan AI helps radiologists detect brain tumors, classify them as glioma, meningioma or pituitary, outline their boundaries and track how they change between scans — in seconds.</p>
+      <div class="hero-actions">
+        <a href="{{ '/analyze' if doctor else '/signup' }}" class="btn btn-accent btn-lg">{{ 'Analyze an MRI' if doctor else 'Get started' }}
+          <svg viewBox="0 0 20 20" width="18" height="18"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="#how" class="btn btn-ghost btn-lg">How it works</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>93.9%</dt><dd>detection mAP@50</dd></div>
+        <div><dt>3</dt><dd>tumor types</dd></div>
+        <div><dt>7,600+</dt><dd>training + validation MRIs</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+      <div class="scan-frame">
+        <div class="scan-corner tl"></div><div class="scan-corner tr"></div>
+        <div class="scan-corner bl"></div><div class="scan-corner br"></div>
+        <svg viewBox="0 0 400 400" class="brain-svg">
+          <defs>
+            <radialGradient id="skull" cx="50%" cy="48%" r="50%">
+              <stop offset="0%" stop-color="#5d6b7a"/>
+              <stop offset="70%" stop-color="#2c3540"/>
+              <stop offset="100%" stop-color="#11161c"/>
+            </radialGradient>
+            <radialGradient id="lesion" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#e8eef3"/>
+              <stop offset="100%" stop-color="#8d9aa6"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="200" cy="200" rx="150" ry="175" fill="#0d1116" stroke="#a7b3bf" stroke-width="6" opacity=".9"/>
+          <ellipse cx="200" cy="200" rx="138" ry="162" fill="url(#skull)"/>
+          <path d="M200 45 C196 120 204 280 200 362" stroke="#151b22" stroke-width="5" fill="none"/>
+          <g fill="none" stroke="#1a2129" stroke-width="3" opacity=".8">
+            <path d="M95 130 q30 -20 55 5 q20 25 45 0"/>
+            <path d="M80 200 q35 -25 60 0 q25 25 50 -5"/>
+            <path d="M95 270 q30 25 55 0 q25 -25 45 5"/>
+            <path d="M305 130 q-30 -20 -55 5 q-20 25 -45 0"/>
+            <path d="M320 200 q-35 -25 -60 0 q-25 25 -50 -5"/>
+            <path d="M305 270 q-30 25 -55 0 q-25 -25 -45 5"/>
+          </g>
+          <ellipse cx="175" cy="205" rx="18" ry="34" fill="#151b22"/>
+          <ellipse cx="225" cy="205" rx="18" ry="34" fill="#151b22"/>
+          <ellipse cx="268" cy="140" rx="30" ry="24" fill="url(#lesion)"/>
+          <path class="seg-outline" d="M241 138 q2 -22 28 -24 q28 0 30 22 q2 22 -26 28 q-30 2 -32 -26z" fill="rgba(255,90,80,.28)" stroke="#ff5a50" stroke-width="3"/>
+          <rect class="det-box" x="232" y="108" width="72" height="62" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <g class="det-label">
+            <rect x="232" y="88" width="92" height="18" rx="3" fill="#ff4650"/>
+            <text x="238" y="101" font-family="IBM Plex Mono, monospace" font-size="11" fill="#fff">glioma 94%</text>
+          </g>
+        </svg>
+        <div class="scan-line"></div>
+        <div class="scan-meta">
+          <span>AXIAL · T1</span><span class="mono">SLICE 14/28</span>
+        </div>
+      </div>
+      <div class="float-card fc-1">
+        <span class="fc-label">Verdict</span>
+        <strong style="color:var(--t-glioma)">Glioma detected</strong>
+      </div>
+      <div class="float-card fc-2">
+        <span class="fc-label">Since last scan</span>
+        <strong>−12.4% <small class="muted">shrinkage</small></strong>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">What it does</span>
+      <h2>Three functions, one workflow.</h2>
+      <p class="muted">Built around how radiologists actually read and follow up brain MRIs.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature">
+        <div class="feature-num">01</div>
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" /><circle cx="12" cy="12" r="3.5"/></svg>
+        </div>
+        <h3>Classification</h3>
+        <p>Determines whether a tumor is present and identifies its type — glioma, meningioma or pituitary — with a confidence score.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">02</div>
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M6 12c0-4 3-7 6-7s6 2.5 6 6-2 7-6 7-6-2-6-6z" stroke-dasharray="3 2"/><path d="M9 12c0-2 1.5-3.5 3-3.5s3 1.5 3 3.2-1.2 3.3-3 3.3-3-1.2-3-3z"/></svg>
+        </div>
+        <h3>Boundary outlining</h3>
+        <p>Draws a coloured outline around each tumor region and estimates its area relative to the brain.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-num">03</div>
+        <div class="feature-icon">
+          <svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/><path d="M15 7h3v3"/></svg>
+        </div>
+        <h3>Tracking</h3>
+        <p>Stores patient records and compares MRIs from different dates to calculate tumor growth or shrinkage.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="types" style="padding-top:0">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Tumor types</span>
+      <h2>Classifies the three most common brain tumors.</h2>
+      <p class="muted">Each type is colour-coded in results, patient files and the follow-up chart.</p>
+    </div>
+    <div class="types-grid">
+      <article class="type-card t-glioma">
+        <h4><span class="tdot"></span>Glioma</h4>
+        <p>Arises from glial cells. Often infiltrative with irregular margins.</p>
+        <span class="muted small">Validation mAP@50 </span><span class="mono">87.3%</span>
+      </article>
+      <article class="type-card t-meningioma">
+        <h4><span class="tdot"></span>Meningioma</h4>
+        <p>Grows from the meninges. Usually well-circumscribed and slow-growing.</p>
+        <span class="muted small">Validation mAP@50 </span><span class="mono">98.4%</span>
+      </article>
+      <article class="type-card t-pituitary">
+        <h4><span class="tdot"></span>Pituitary tumor</h4>
+        <p>Located in the sellar region at the skull base, typically an adenoma.</p>
+        <span class="muted small">Validation mAP@50 </span><span class="mono">96.1%</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="how">
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">How it works</span>
+      <h2>From upload to report in four steps.</h2>
+    </div>
+    <ol class="steps">
+      <li><span class="step-n">1</span><h4>Upload</h4><p>Drop an axial, sagittal or coronal brain MRI slice (JPG, PNG, BMP, TIFF).</p></li>
+      <li><span class="step-n">2</span><h4>Detect &amp; classify</h4><p>The YOLOv8 model localises tumor regions and names the type.</p></li>
+      <li><span class="step-n">3</span><h4>Outline</h4><p>Each detection is refined into a boundary and its relative size is measured.</p></li>
+      <li><span class="step-n">4</span><h4>Track</h4><p>Save to a patient file and compare against previous scans over time.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container cta">
+    <div>
+      <h2>Ready to read your first scan?</h2>
+      <p class="muted">{{ "Upload an MRI and see the tumor type in seconds." if doctor else "Create a free doctor account and analyze your first MRI in seconds." }}</p>
+    </div>
+    <div class="cta-actions">
+      {% if doctor %}
+      <a href="/analyze" class="btn btn-accent btn-lg">Start analysis</a>
+      <a href="/patients" class="btn btn-ghost btn-lg">Patient records</a>
+      {% else %}
+      <a href="/signup" class="btn btn-accent btn-lg">Create doctor account</a>
+      <a href="/login" class="btn btn-ghost btn-lg">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

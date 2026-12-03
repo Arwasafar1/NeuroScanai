@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Doctor login — NeuroScan AI{% endblock %}
+{% block body_class %}page-auth{% endblock %}
+{% block content %}
+<section class="auth">
+  <div class="auth-side" aria-hidden="true">
+    <div class="auth-side-inner">
+      <span class="eyebrow"><span class="dot"></span> For radiologists &amp; physicians</span>
+      <h2>Welcome back, Doctor.</h2>
+      <p class="muted">Log in to analyze brain MRIs, classify tumors and follow your patients over time.</p>
+      <ul class="auth-points">
+        <li><span class="tdot t-glioma"></span>Glioma</li>
+        <li><span class="tdot t-meningioma"></span>Meningioma</li>
+        <li><span class="tdot t-pituitary"></span>Pituitary tumor</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="auth-main">
+    <form class="auth-card" method="post" novalidate>
+      <h1>Doctor login</h1>
+      <p class="muted">Don't have an account? <a class="link" href="/signup{{ '?next=' ~ request.args.get('next') if request.args.get('next') }}">Sign up</a></p>
+
+      {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+      {% if request.args.get('next') and not error %}<div class="alert alert-info">Please log in to continue.</div>{% endif %}
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email" value="{{ email }}" required autofocus placeholder="doctor@hospital.sa">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" data-target="password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" name="remember" checked> Keep me logged in</label>
+
+      <button class="btn btn-accent btn-block btn-lg" type="submit">Log in</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

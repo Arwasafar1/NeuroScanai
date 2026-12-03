@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Patients — NeuroScan AI{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container page-head-row">
+    <div>
+      <span class="eyebrow">Tracking</span>
+      <h1>Patient records</h1>
+      <p class="muted">Every saved scan lives in a patient file so you can follow tumors over time.</p>
+    </div>
+    <button class="btn btn-accent" id="newPatientBtn">+ New patient</button>
+  </div>
+</section>
+
+<section class="container">
+  <div class="stat-row">
+    <div class="metric"><span class="fc-label">Patients</span><strong id="sPatients">0</strong></div>
+    <div class="metric"><span class="fc-label">Total scans</span><strong id="sScans">0</strong></div>
+    <div class="metric"><span class="fc-label">Latest scan positive</span><strong id="sPositive">0</strong></div>
+  </div>
+
+  <div class="panel">
+    <div class="toolbar">
+      <input type="search" id="search" placeholder="Search by name or file number…">
+    </div>
+    <div id="patientList" class="patient-list"></div>
+    <div id="emptyPatients" class="result-empty" hidden>
+      <h3>No patients yet</h3>
+      <p class="muted">Create a patient file, then save scans to it from the Analyze page.</p>
+      <button class="btn btn-accent" onclick="openModal()">+ New patient</button>
+    </div>
+  </div>
+</section>
+
+<div class="modal" id="patientModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>New patient</h3>
+      <button class="icon-btn" onclick="closeModal()" aria-label="Close">✕</button>
+    </div>
+    <form id="patientForm">
+      <div class="field"><label>Full name *</label><input name="name" required maxlength="120"></div>
+      <div class="grid-2">
+        <div class="field"><label>File / MRN number</label><input name="file_no" maxlength="40"></div>
+        <div class="field"><label>Birth year</label><input name="birth_year" type="number" min="1900" max="2100"></div>
+      </div>
+      <div class="field"><label>Gender</label>
+        <select name="gender"><option value="">—</option><option>Male</option><option>Female</option></select>
+      </div>
+      <div class="field"><label>Notes</label><textarea name="notes" rows="2"></textarea></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-accent">Create patient</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/patients.js') }}"></script>{% endblock %}

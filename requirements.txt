@@ -1,0 +1,4 @@
+flask>=3.0
+ultralytics==8.2.103
+opencv-python-headless>=4.8
+numpy<2.3
