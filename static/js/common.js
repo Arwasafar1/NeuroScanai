@@ -4,7 +4,12 @@ async function api(url, opts = {}) {
   let data = null;
   try { data = await res.json(); } catch (_) { /* non-JSON */ }
   if (!res.ok) {
-    const err = new Error((data && data.error) || `Request failed (${res.status})`);
+  const err = new Error(
+  (data && data.error) ||
+  (res.status === 500
+    ? "Full analysis runs on the local version. This online demo is view-only. | التحليل الكامل يعمل على النسخة المحلية، وهذا العرض للاطلاع فقط."
+    : `Request failed (${res.status})`)
+);
     err.data = data;
     err.status = res.status;
     throw err;
