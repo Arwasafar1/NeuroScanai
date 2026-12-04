@@ -595,10 +595,12 @@ def valid_date(s):
 @app.post("/api/analyze")
 @login_required
 def api_analyze():
-        if os.environ.get("DEMO_MODE") == "1":
+    if os.environ.get("DEMO_MODE") == "1":
         return jsonify({
             "error": "Full analysis runs on the local version. This online demo is view-only. | التحليل الكامل يعمل على النسخة المحلية، وهذا العرض للاطلاع فقط."
-        }), 503    f = request.files.get("image")
+        }), 503
+
+    f = request.files.get("image")
     if not f or f.filename == "":
         return jsonify({"error": "No image uploaded"}), 400
     if not allowed_file(f.filename):
